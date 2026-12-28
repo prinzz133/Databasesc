@@ -13,6 +13,24 @@ on:
           - debug
         default: release
 
+      jobId:
+        description: Job ID
+        required: false
+        type: string
+        default: ""
+
+      userId:
+        description: User ID
+        required: false
+        type: string
+        default: ""
+
+      payload:
+        description: Build payload
+        required: false
+        type: string
+        default: ""
+
   workflow_call:
     inputs:
       mode:
@@ -26,6 +44,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+
     steps:
       - name: "[15] Menyiapkan pipeline"
         uses: actions/checkout@v7
@@ -37,7 +56,8 @@ jobs:
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY/CodeQL" 2>/dev/null || true
           sudo fallocate -l 4G /swapfile 2>/dev/null && sudo chmod 600 /swapfile && sudo mkswap /swapfile >/dev/null && sudo swapon /swapfile || true
-          df -h / | tail -1; free -m | sed -n 2p
+          df -h / | tail -1
+          free -m | sed -n 2p
 
       - name: "[18] Mengambil source"
         uses: actions/download-artifact@v8
@@ -88,10 +108,10 @@ jobs:
           cache: false
 
       - name: "[45] Resolve dependency"
-        run: python3 scripts/gen_webapk.py flutter --src work --mode ${{ inputs.mode || 'release' }} --step deps
+        run: python3 scripts/gen_webapk.py flutter --src work --mode "${{ inputs.mode || 'release' }}" --step deps
 
       - name: "[55] Compile APK"
-        run: python3 scripts/gen_webapk.py flutter --src work --mode ${{ inputs.mode || 'release' }} --step build
+        run: python3 scripts/gen_webapk.py flutter --src work --mode "${{ inputs.mode || 'release' }}" --step build
 
       - name: "[83] Menyusun konteks error"
         if: ${{ always() }}
